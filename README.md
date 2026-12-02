@@ -29,8 +29,5 @@ python simple_prompt.py   # Google GenAI SDK example
 python automation.py      # Produces results.txt after all tasks succeed
 ```
 
-API keys, virtual environments, and temporary files are excluded from version
-control. Generated results, reports, and rendered output captures are included.
-The images in `screenshots/` are rendered from the saved outputs; they are not
-raw screenshots of the VS Code desktop. All Gemini requests use a 30-second
-timeout and at most three total attempts.
+Generated results and reports are included. Images in `screenshots/` are
+rendered from saved outputs, not raw screenshots of VS Code.
