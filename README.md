@@ -29,6 +29,4 @@ python simple_prompt.py   # Google GenAI SDK example
 python automation.py      # Produces results.txt after all tasks succeed
 ```
 
-API keys, generated results, virtual environments, and temporary files are
-excluded from version control. All Gemini requests use a 30-second timeout and
-at most three total attempts.
+
