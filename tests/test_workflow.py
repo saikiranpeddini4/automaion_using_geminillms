@@ -18,6 +18,7 @@ from modules.gemini_engine import (
 from modules.report_generator import render_csv_report, render_json_report
 from modules.risk_analyzer import assess_risk
 from modules.workflow import process_records
+from modules.task_classifier import classify_task
 
 
 class _FakeAnalyzer:
@@ -37,6 +38,13 @@ class _FakeAnalyzer:
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_ml_classifier_trains_and_classifies_task_text(self) -> None:
+        level, source = classify_task(
+            {"task": "Review patient clinical safety emergency"}
+        )
+        self.assertEqual(level, "high")
+        self.assertEqual(source, "ml_model")
+
     def test_loads_csv_and_normalizes_explicit_criticality(self) -> None:
         records = load_records(
             "orders.csv",

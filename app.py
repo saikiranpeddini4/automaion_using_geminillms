@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import time
 from pathlib import Path
 from typing import Any
 
@@ -79,13 +78,12 @@ if st.button("Analyze dataset with Gemini", type="primary"):
         completed.append(result)
         progress.progress(len(completed) / len(prepared_records))
         status.write(f"Analyzed {result['record_id']} ({result['risk']['severity']} risk)")
-        if simulate and delay_seconds and len(completed) < len(prepared_records):
-            time.sleep(delay_seconds)
 
     try:
         results = process_records(
             records,
             GeminiAnalyzer(),
+            delay_seconds=delay_seconds,
             on_record=update_progress,
         )
         saved_reports = save_reports(results)

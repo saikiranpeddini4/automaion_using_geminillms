@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from modules.ml_classifier import CriticalityClassifier
+
 CRITICALITY_LEVELS = {"low", "medium", "high"}
 _HIGH_CRITICALITY_TERMS = (
     "medical",
@@ -13,6 +15,7 @@ _HIGH_CRITICALITY_TERMS = (
     "regulatory",
     "security",
     "privacy",
+    "sign-in",
     "sensitive",
     "pii",
     "fraud",
@@ -30,9 +33,11 @@ _MEDIUM_CRITICALITY_TERMS = (
     "marketing",
 )
 
+_ML_CLASSIFIER = CriticalityClassifier()
+
 
 def classify_task(record: dict[str, object]) -> tuple[str, str]:
-    """Return a validated explicit level or a documented keyword-rule result."""
+    """Prefer an explicit level, then an ML prediction, then transparent rules."""
     supplied_level = record.get("criticality")
     if supplied_level is not None and str(supplied_level).strip():
         level = str(supplied_level).strip().lower()
@@ -41,6 +46,10 @@ def classify_task(record: dict[str, object]) -> tuple[str, str]:
                 "Criticality must be one of: low, medium, or high."
             )
         return level, "provided"
+
+    prediction, confidence = _ML_CLASSIFIER.predict(record)
+    if confidence >= 0.45:
+        return prediction, "ml_model"
 
     searchable_text = " ".join(str(value) for value in record.values()).lower()
     if any(term in searchable_text for term in _HIGH_CRITICALITY_TERMS):

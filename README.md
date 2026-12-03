@@ -2,14 +2,18 @@
 
 This project extends the original Gemini prompt examples with a dataset-driven
 workflow and a Streamlit web interface. It ingests CSV or JSON records, cleans
-and classifies them, requests structured analysis from Gemini through LangChain,
-calculates a transparent rule-based risk score, and generates downloadable
-JSON, CSV, and Markdown reports.
+and preprocesses them, classifies criticality with a trained scikit-learn text
+model (with explicit levels and transparent keyword rules as safeguards),
+requests structured analysis from Gemini through LangChain, calculates a
+transparent rule-based risk score, and generates downloadable JSON, CSV, and
+Markdown reports.
 
 The project calls a pretrained Gemini model for inference; it does **not** train
-or fine-tune a model. Criticality classification and numeric risk scoring use
-visible deterministic rules. The incoming-record simulator replays sample rows;
-it is not a production message broker or continuous monitoring service.
+or fine-tune Gemini. The criticality classifier trains a local scikit-learn
+TF-IDF/logistic-regression model from [the labeled training examples](data/criticality_training.csv).
+Numeric risk scoring remains a visible deterministic rule. The incoming-record
+simulator replays sample rows; it is not a production message broker or
+continuous monitoring service.
 
 ## Setup
 
@@ -63,8 +67,8 @@ python simple_prompt.py   # Google GenAI SDK example
 ## Workflow and safety
 
 1. Read and validate a CSV/JSON dataset.
-2. Normalize flat fields and classify criticality using a supplied value or
-   transparent keyword rules.
+2. Normalize flat fields and classify criticality using a supplied value,
+   a trained scikit-learn text model, or transparent keyword rules.
 3. Ask Gemini for a structured summary, pros, cons, risks, and mitigations.
 4. Score risk locally from criticality, amount, and sensitive-topic indicators.
 5. Require human review at high risk and export the complete results.
